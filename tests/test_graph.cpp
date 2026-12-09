@@ -122,6 +122,17 @@ TEST_CASE("Graph detects paths and shortest routes") {
     REQUIRE((path.size() == 2u || path.size() == 3u));
 }
 
+TEST_CASE("Shortest path minimizes total edge weight") {
+    Graph graph;
+    graph.addEdge("A", "B", 6);
+    graph.addEdge("A", "C", 2);
+    graph.addEdge("C", "B", -4);
+    graph.addEdge("B", "D", 1);
+    graph.addEdge("C", "D", 5);
+
+    REQUIRE(graph.shortestPath("A", "D") == std::vector<std::string>({"A", "C", "B", "D"}));
+}
+
 TEST_CASE("Graph finds strongly connected components") {
     Graph graph;
     for (const auto& name : {"A", "B", "C", "D", "E"}) {
@@ -138,6 +149,17 @@ TEST_CASE("Graph finds strongly connected components") {
     REQUIRE_FALSE(sccs.empty());
     REQUIRE((sccs.size() == 2u || sccs.size() == 3u));
     REQUIRE(graph.isStronglyConnected() == false);
+}
+
+TEST_CASE("Strongly connected components contain the exact mutually reachable groups") {
+    Graph graph;
+    graph.addEdge("A", "B");
+    graph.addEdge("B", "A");
+    graph.addVertex("C");
+
+    REQUIRE(graph.stronglyConnectedComponents() ==
+            std::vector<std::vector<std::string>>({{"A", "B"}, {"C"}}));
+    REQUIRE_FALSE(graph.isStronglyConnected());
 }
 
 TEST_CASE("Graph reports disconnected nodes correctly") {
